@@ -74,8 +74,8 @@ app.use(cors());
 
 //dbconfig
 const dbURL =
-  'mongodb://admin:fxuZEDagYerQjaj8@cluster0-shard-00-00.m50nl.mongodb.net:27017,cluster0-shard-00-01.m50nl.mongodb.net:27017,cluster0-shard-00-02.m50nl.mongodb.net:27017/WhatsDB?ssl=true&replicaSet=atlas-13e21j-shard-0&authSource=admin&retryWrites=true&w=majority';
-mongoose.connect(dbURL, {
+  'mongodb+srv://admin:ilKSbuS3b3oayUz5@cluster0.rt055ht.mongodb.net/?appName=Cluster0'
+  mongoose.connect(dbURL, {
   useCreateIndex: true,
   useNewUrlParser: true,
   useUnifiedTopology: true,
@@ -362,3 +362,4 @@ io.on('connection', (socket) => {
     socket.leave(myId);
   });
 });
+
