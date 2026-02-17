@@ -72,7 +72,7 @@ const port = process.env.PORT || 9000;
 app.use(express.json());
 app.use(cors());
 
-//dbconfig
+//dbconfiguration
 const dbURL =
   'mongodb+srv://admin:ilKSbuS3b3oayUz5@cluster0.rt055ht.mongodb.net/?appName=Cluster0'
   mongoose.connect(dbURL, {
