@@ -21,6 +21,28 @@ Application de messagerie en temps réel, réalisée pour apprendre et présent�
 - **SMS** : Twilio
 - **Hébergement** : Render
 
+## Structure
+
+```
+whatsBack/                 Backend (Node.js / Express)
+  server.js                Point d'entrée : configuration, routes, Socket.IO
+  routes/auth.js           Connexion par code (POST /login, /login-code)
+  routes/chats.js          Contacts et conversations
+  routes/messages.js       Messages texte et vocaux
+  socket.js                Temps réel (messages, indicateur « In Room »)
+  jwt.js                   Jetons JWT et middlewares d'authentification
+  dbMessages.js, dbUser.js Modèles MongoDB
+
+whatsapp/src/              Frontend (React)
+  Login.js                 Page de connexion
+  Sidebar.js               Recherche et liste des conversations
+  Chat.js                  Conversation ouverte (Socket.IO, envoi)
+  ChatHeader.js            En-tête : correspondant, notifications
+  ChatFooter.js            Saisie et enregistrement vocal
+  hooks/useVoiceRecorder.js Enregistrement d'un message vocal
+  context/CharProvider.jsx État partagé de l'application
+```
+
 ## Lancer le projet en local
 
 Prérequis : Node.js 16 et une base MongoDB (par exemple MongoDB Atlas).
