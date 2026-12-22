@@ -11,11 +11,26 @@ import { ChatState } from './context/CharProvider';
 import io from 'socket.io-client';
 import { useReactMediaRecorder } from 'react-media-recorder';
 import CancelIcon from '@material-ui/icons/Cancel';
+import StopIcon from '@material-ui/icons/Stop';
+import DeleteIcon from '@material-ui/icons/Delete';
 import Audio from './Audio';
 import Cookies from 'js-cookie';
+import { formatDate } from './formatDate';
 
-const ENDPOINT = 'https://whatsclone.onrender.com/';
+// En prod, le front est servi par le backend : on se connecte au même domaine
+// que la page (ex. https://whatsclone.onrender.com).
+// En local (npm start), le front (port 3000) et le backend (port 9000) sont séparés.
+const ENDPOINT =
+  process.env.NODE_ENV === 'production'
+    ? window.location.origin
+    : 'http://localhost:9000';
 var socket;
+
+// Place l'élément d'id `id` en tête de liste (sans muter `list`).
+const moveToFront = (list, id) => {
+  const item = list.find((e) => e._id === id);
+  return item ? [item, ...list.filter((e) => e._id !== id)] : list;
+};
 
 function Chat() {
   const [input, setInput] = useState('');
@@ -25,15 +40,44 @@ function Chat() {
   const [limit, setLimit] = useState(15);
   const [media, setMedia] = useState();
   const [scrollBoolean, setScrollBoolean] = useState(true);
-  const { status, startRecording, stopRecording, mediaBlobUrl } =
-    useReactMediaRecorder({
-      audio: true,
-    });
+  const {
+    status,
+    startRecording,
+    stopRecording,
+    mediaBlobUrl,
+    clearBlobUrl,
+  } = useReactMediaRecorder({
+    audio: true,
+  });
+  const isRecording = status === 'recording';
+  const [recordingTime, setRecordingTime] = useState(0);
+  // Passe à true quand on annule pendant l'enregistrement : l'audio produit
+  // à l'arrêt sera alors ignoré.
+  const discardRecording = useRef(false);
+
+  useEffect(() => {
+    if (!isRecording) return;
+    setRecordingTime(0);
+    const timer = setInterval(() => setRecordingTime((t) => t + 1), 1000);
+    return () => clearInterval(timer);
+  }, [isRecording]);
+
+  const formatTime = (s) =>
+    `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+  const cancelRecording = () => {
+    if (isRecording) {
+      discardRecording.current = true;
+      stopRecording();
+    } else {
+      clearBlobUrl();
+    }
+    setMedia(null);
+  };
 
   const step = 5;
   const chatBody = useRef(null);
   const socketRef = useRef(null);
-  const chatMessage = useRef(null);
 
   const {
     user,
@@ -54,7 +98,17 @@ function Chat() {
     setSelectedUser,
   } = ChatState();
 
+  // Les écouteurs socket sont enregistrés une seule fois : ils lisent la
+  // conversation ouverte via cette ref pour toujours avoir la valeur à jour.
+  const selectedChatRef = useRef(selectedChat);
+  selectedChatRef.current = selectedChat;
+
   useEffect(() => {
+    if (mediaBlobUrl && discardRecording.current) {
+      discardRecording.current = false;
+      clearBlobUrl();
+      return;
+    }
     mediaBlobUrl &&
       fetch(mediaBlobUrl)
         .then((r) => {
@@ -83,106 +137,88 @@ function Chat() {
     return () => socket.close();
   }, []);
 
+  // Défile jusqu'en bas de la zone de messages, quel que soit le type du
+  // dernier message (texte ou vocal).
+  const scrollToBottom = () => {
+    if (chatBody.current) {
+      chatBody.current.scrollTop = chatBody.current.scrollHeight;
+    }
+  };
+
   useEffect(() => {
-    !scrollBoolean &&
-      chatBody.current &&
-      chatMessage.current &&
-      chatBody.current.scroll(0, chatMessage.current.offsetTop);
-    return () => {};
+    !scrollBoolean && scrollToBottom();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages]);
 
   useEffect(() => {
-    socket.on('message received', (newMessage) => {
-      setLimit((e) => e++);
-      if (
-        selectedChat._id &&
-        selectedChat.users.find((e) => {
-          return e._id === newMessage.sender;
-        })
-      ) {
-        setMessages([...messages, newMessage]);
+    const onMessageReceived = (newMessage) => {
+      const chat = selectedChatRef.current;
+      const isOpenChat =
+        chat &&
+        chat._id === newMessage._id &&
+        chat.users.some((e) => e._id === newMessage.sender);
+
+      if (isOpenChat) {
+        setMessages((prev) => [...prev, newMessage]);
       } else {
-        setNotifications((prev) => {
-          if (prev.find((e) => e._id === newMessage._id)) {
-            prev[prev.map((e) => e._id).indexOf(newMessage._id)].message =
-              newMessage.message;
-            prev.sort((x, y) => {
-              return x._id ===
-                prev[prev.map((e) => e._id).indexOf(newMessage._id)]._id
-                ? -1
-                : y === prev[prev.map((e) => e._id).indexOf(newMessage._id)]._id
-                ? 1
-                : 0;
-            });
-            return prev;
-          } else {
-            setNotifications([newMessage, ...notifications]);
-          }
-        });
+        // Une seule notification par conversation, la plus récente en tête.
+        setNotifications((prev) => [
+          newMessage,
+          ...prev.filter((e) => e._id !== newMessage._id),
+        ]);
       }
+
       setFriendList((prev) => {
-        const latestMessage = [...prev];
-        if (friendList.find((e) => e._id === newMessage._id)) {
-          latestMessage[
-            prev.map((e) => e._id).indexOf(newMessage._id)
-          ].lastMessage = newMessage.message;
-          latestMessage.sort((x, y) => {
-            return x._id ===
-              latestMessage[prev.map((e) => e._id).indexOf(newMessage._id)]._id
-              ? -1
-              : y ===
-                latestMessage[prev.map((e) => e._id).indexOf(newMessage._id)]
-                  ._id
-              ? 1
-              : 0;
-          });
-          return latestMessage;
-        } else {
-          return [
-            {
-              _id: newMessage._id,
-              lastMessage: newMessage.message,
-              users: [
-                {
-                  _id: newMessage.sender,
-                  name: newMessage.senderName,
-                  picture: newMessage.picture,
-                },
-              ],
-            },
-            ...latestMessage,
-          ];
+        if (prev.some((e) => e._id === newMessage._id)) {
+          const updated = prev.map((e) =>
+            e._id === newMessage._id
+              ? { ...e, lastMessage: newMessage.message }
+              : e
+          );
+          return moveToFront(updated, newMessage._id);
         }
+        return [
+          {
+            _id: newMessage._id,
+            lastMessage: newMessage.message,
+            users: [
+              {
+                _id: newMessage.sender,
+                name: newMessage.senderName,
+                picture: newMessage.senderPicture,
+              },
+            ],
+          },
+          ...prev,
+        ];
       });
-    });
-    socket.on('inRoom', (id) => {
-      if (inRoom.find((e) => e.id === id)) {
-        setInRoom((prev) => {
-          let state = [...prev];
-          state[state.map((e) => e.id).indexOf(id)].status = true;
-          return state;
-        });
-      } else {
-        setInRoom((prev) => {
-          let state = [...prev];
-          return [...state, { id: id, status: true }];
-        });
-      }
-    });
-    socket.on('leave', (id) => {
-      if (inRoom.find((e) => e.id === id && selectedChat._id)) {
-        setInRoom((prev) => {
-          let state = [...prev];
-          state[state.map((e) => e.id).indexOf(id)].status = false;
-          return state;
-        });
-      }
-    });
+    };
+
+    const onInRoom = (id) => {
+      setInRoom((prev) =>
+        prev.some((e) => e.id === id)
+          ? prev.map((e) => (e.id === id ? { ...e, status: true } : e))
+          : [...prev, { id, status: true }]
+      );
+    };
+
+    const onLeave = (id) => {
+      setInRoom((prev) =>
+        prev.map((e) => (e.id === id ? { ...e, status: false } : e))
+      );
+    };
+
+    socket.on('message received', onMessageReceived);
+    socket.on('inRoom', onInRoom);
+    socket.on('leave', onLeave);
 
     return () => {
-      socket.off();
+      socket.off('message received', onMessageReceived);
+      socket.off('inRoom', onInRoom);
+      socket.off('leave', onLeave);
     };
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     setLimit(15);
@@ -229,11 +265,13 @@ function Chat() {
       formData.append('_id', selectedChat._id);
       formData.append('userName', user.name);
 
-      var date = new Date();
-      date = date.toString();
+      // Le serveur ne renvoie pas la date du message : on la fixe ici pour
+      // l'afficher tout de suite, chez soi et chez le destinataire.
+      const createdAt = new Date().toISOString();
       try {
-        const { data } = await axios.post('messages/new', formData);
+        const { data } = await axios.post('/messages/new', formData);
         socket.emit('newMessage', {
+          createdAt,
           message: media ? data.message : input,
           vocal: media ? true : false,
           sender: user._id,
@@ -243,45 +281,33 @@ function Chat() {
           _id: selectedChat._id,
         });
         setMedia(null);
-        setLimit((e) => e++);
-        setMessages([...messages, data]);
+        clearBlobUrl();
+        setLimit((e) => e + 1);
+        setMessages((prev) => [...prev, { createdAt, ...data }]);
         setFriendList((prev) => {
-          const latestMessage = [...prev];
-          if (friendList.find((e) => e._id === selectedChat._id)) {
-            latestMessage[
-              prev.map((e) => e._id).indexOf(selectedChat._id)
-            ].lastMessage = data.message;
-            latestMessage.sort((x, y) => {
-              return x._id ===
-                latestMessage[prev.map((e) => e._id).indexOf(selectedChat._id)]
-                  ._id
-                ? -1
-                : y ===
-                  latestMessage[
-                    prev.map((e) => e._id).indexOf(selectedChat._id)
-                  ]._id
-                ? 1
-                : 0;
-            });
-            return latestMessage;
-          } else {
-            return [
-              {
-                _id: selectedChat._id,
-                lastMessage: data.message,
-                users: [
-                  {
-                    _id: selectedChat.users.find((e) => e._id !== user._id)._id,
-                    name: selectedChat.users.find((e) => e._id !== user._id)
-                      .name,
-                    picture: selectedChat.users.find((e) => e._id !== user._id)
-                      .picture,
-                  },
-                ],
-              },
-              ...latestMessage,
-            ];
+          if (prev.some((e) => e._id === selectedChat._id)) {
+            const updated = prev.map((e) =>
+              e._id === selectedChat._id
+                ? { ...e, lastMessage: data.message }
+                : e
+            );
+            return moveToFront(updated, selectedChat._id);
           }
+          const remoteUser = selectedChat.users.find((e) => e._id !== user._id);
+          return [
+            {
+              _id: selectedChat._id,
+              lastMessage: data.message,
+              users: [
+                {
+                  _id: remoteUser._id,
+                  name: remoteUser.name,
+                  picture: remoteUser.picture,
+                },
+              ],
+            },
+            ...prev,
+          ];
         });
       } catch (err) {
         console.log(err);
@@ -291,11 +317,11 @@ function Chat() {
   };
 
   const notificationsHandler = (e, i) => {
-    setNotifications((prev) => (prev.length === 1 ? [] : prev.splice(i, 1)));
+    setNotifications((prev) => prev.filter((_, index) => index !== i));
     setSelectedChat({
       _id: e._id,
       lastMessage: e.message,
-      users: [{ _id: e.sender, name: e.senderName, picture: e.picture }],
+      users: [{ _id: e.sender, name: e.senderName, picture: e.senderPicture }],
     });
     setSearch((e) => !e);
   };
@@ -422,14 +448,12 @@ function Chat() {
               title="Scroll To Bottom"
               className="scroll__arrow"
               src="arrow.png"
-              onClick={(e) =>
-                chatBody.current.scroll(0, chatMessage.current.offsetTop)
-              }
+              onClick={scrollToBottom}
             />
           )}
           {messages.map((message, i) => {
             if (message.message && message.vocal) {
-              return <Audio message={message} key={message._id} />;
+              return <Audio message={message} key={i} />;
             } else {
               return (
                 <p
@@ -437,11 +461,12 @@ function Chat() {
                   className={`chat__message ${
                     message.sender === user._id && 'chat__receiver'
                   }`}
-                  ref={i === messages.length - 1 ? chatMessage : null}
                 >
                   <span className="chat__name">{message.name}</span>
                   {message.message}
-                  <span className="chat__timestamp">{message.createdAt}</span>
+                  <span className="chat__timestamp">
+                    {formatDate(message.createdAt)}
+                  </span>
                 </p>
               );
             }
@@ -452,54 +477,72 @@ function Chat() {
         <div className="chat__footer">
           <InsertEmoticonIcon />
           <form>
-            {media ? (
-              <audio src={mediaBlobUrl} controls autoPlay />
+            {isRecording ? (
+              <div className="chat__recording">
+                <span className="chat__recordingDot" />
+                Enregistrement… {formatTime(recordingTime)}
+              </div>
+            ) : media ? (
+              <audio src={mediaBlobUrl} controls />
             ) : (
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Type a message"
+                placeholder={
+                  status === 'permission_denied'
+                    ? 'Micro refusé : autorise-le dans les paramètres du navigateur'
+                    : 'Type a message'
+                }
+                className={
+                  status === 'permission_denied' ? 'chat__micDenied' : null
+                }
               />
             )}
             <button onClick={sendMessage} type="submit">
               send a message
             </button>
           </form>
-          {!media ? (
+          {isRecording ? (
             <>
-              <p style={{ position: 'absolute', right: '10%', bottom: '0%' }}>
-                {status}
-              </p>
+              <DeleteIcon
+                style={{ color: 'red', cursor: 'pointer' }}
+                titleAccess="Annuler"
+                onClick={cancelRecording}
+              />
+              <StopIcon
+                style={{ color: 'red', cursor: 'pointer' }}
+                titleAccess="Arrêter l'enregistrement"
+                onClick={stopRecording}
+              />
+            </>
+          ) : media ? (
+            <>
+              <CancelIcon
+                style={{ color: 'red', cursor: 'pointer' }}
+                titleAccess="Annuler"
+                onClick={cancelRecording}
+              />
               <SendIcon
                 style={{ cursor: 'pointer' }}
-                title={'Send'}
+                titleAccess="Envoyer"
                 onClick={sendMessage}
-              />
-              <MicIcon
-                tabIndex="0"
-                onMouseDown={startRecording}
-                onMouseUp={stopRecording}
               />
             </>
           ) : (
             <>
-              <CancelIcon
-                style={{
-                  color: 'red',
-                  backgroundColor: 'lightgrey',
-                  cursor: 'pointer',
-                }}
-                title={'cancel'}
-                onClick={(e) => setMedia(null)}
-              />{' '}
               <SendIcon
                 style={{ cursor: 'pointer' }}
-                title={'Send'}
+                titleAccess="Envoyer"
                 onClick={sendMessage}
               />
+              <MicIcon
+                style={{ cursor: 'pointer' }}
+                titleAccess="Enregistrer un vocal"
+                onClick={startRecording}
+              />
             </>
-          )}{' '}
+          )}
         </div>
       )}
     </div>

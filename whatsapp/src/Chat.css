@@ -65,21 +65,35 @@
   border-radius: 10px;
   background-color: #ffffff;
   margin-bottom: 30px;
+  flex-shrink: 0;
 }
 .chat__audio {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
   font-size: 16px;
   border-radius: 10px;
   margin-bottom: 30px;
-  min-height: 20px;
+  /* .chat__body est un flex vertical qui défile : sans ça, le bloc est
+     écrasé quand il y a beaucoup de messages. */
+  flex-shrink: 0;
+}
+.chat__audio > audio {
+  flex-shrink: 0;
+  height: 54px;
 }
 .chat__receiver {
   margin-left: auto;
   background-color: #dcf8c6;
 }
+/* Date sur une 2e ligne, sous le message, alignée à droite */
 .chat__timestamp {
-  margin-left: 10px;
+  display: block;
+  margin-top: 4px;
+  text-align: right;
   font-size: xx-small;
+  color: gray;
 }
 .chat__name {
   position: absolute;
@@ -107,6 +121,35 @@
 }
 .chat__footer > form > button {
   display: none;
+}
+.chat__footer > form > audio {
+  flex: 1;
+  height: 40px;
+}
+.chat__recording {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 30px;
+  background-color: white;
+  color: #333;
+}
+.chat__footer > form > input.chat__micDenied::placeholder {
+  color: red;
+}
+.chat__recordingDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: red;
+  animation: recordingBlink 1s ease-in-out infinite;
+}
+@keyframes recordingBlink {
+  50% {
+    opacity: 0.2;
+  }
 }
 .chat__footer > .MuiSvgIcon-root {
   padding: 10px;

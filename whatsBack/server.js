@@ -341,10 +341,9 @@ const io = new Server(httpServer, {
     origin: 'http://localhost:3000',
   },
 });
-let myId;
 io.on('connection', (socket) => {
+  // Chaque utilisateur rejoint une room à son id pour recevoir ses messages.
   socket.on('setup', (id) => {
-    myId = id;
     socket.join(id);
   });
   socket.on('newMessage', (newMessage) => {
@@ -358,8 +357,6 @@ io.on('connection', (socket) => {
     socket.in(ids.remoteId).emit('leave', ids.id);
   });
 
-  socket.off('setup', () => {
-    socket.leave(myId);
-  });
+  // À la déconnexion, socket.io retire automatiquement le socket de ses rooms.
 });
 

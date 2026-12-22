@@ -125,7 +125,11 @@ function Login({}) {
   return (
     <div className="login app__body">
       <div className="login__header">
-        <h1>WhatsApp Web</h1>
+        <h1>WhatsClone</h1>
+        <p className="login__disclaimer">
+          Projet personnel réalisé dans un but d'apprentissage, inspiré de
+          WhatsApp. Non affilié à WhatsApp ni à Meta.
+        </p>
       </div>
       <div className="login__main">
         {code ? (
@@ -214,20 +218,21 @@ function Login({}) {
           </form>
         )}
         <div className="login__footer">
-          <div className="login__footer__list">
-            <img className="login__icons" src="android.png" />
-            <h3 className="login__footer__titles">Android</h3>
-            <p>Open WhatsApp - Meeting - WhatsApp Web</p>
+          <div className="login__footer__list login__feature">
+            <h3 className="login__footer__titles">Messages en temps réel</h3>
+            <p>Discussions instantanées avec Socket.IO</p>
           </div>
-          <div className="login__footer__list">
-            <img className="login__icons" src="iphone.png" />
-            <h3 className="login__footer__titles">IPhone</h3>
-            <p>Open WhatsApp - Meeting - WhatsApp Web</p>
+          <div className="login__footer__list login__feature">
+            <h3 className="login__footer__titles">Messages vocaux</h3>
+            <p>Enregistre et envoie des messages audio</p>
           </div>
-          <div className="login__footer__list">
-            <img className="login__icons" src="windows.png" />
-            <h3 className="login__footer__titles">Windows Phone</h3>
-            <p>Open WhatsApp - Meeting - WhatsApp Web</p>
+          <div className="login__footer__list login__feature">
+            <h3 className="login__footer__titles">Connexion par SMS</h3>
+            <p>Vérification du numéro par un code SMS</p>
+          </div>
+          <div className="login__footer__list login__feature">
+            <h3 className="login__footer__titles">Projet d'apprentissage</h3>
+            <p>React, Node.js, Express, MongoDB</p>
           </div>
         </div>
       </div>

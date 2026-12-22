@@ -62,7 +62,16 @@
    margin-right:2% ;
    border-radius: 50%;
  }
- .login__footer__titles{
+ .login__disclaimer{
+  font-size: 13px;
+  opacity: 0.85;
+  margin-top: 8px;
+}
+.login__feature{
+  box-sizing: border-box;
+  padding-left: 12%;
+}
+.login__footer__titles{
   font-size: 14px;
   font-weight: 600;
 }

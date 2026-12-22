@@ -1,1 +1,1 @@
-web: node whatsback/server.js
+web: npm start
