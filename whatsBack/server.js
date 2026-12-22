@@ -11,6 +11,8 @@ import { createServer } from 'http';
 import fs from 'fs-extra';
 import multer from 'multer';
 import path from 'path';
+// Twilio (envoi du code par SMS) : désactivé, voir la route POST /login.
+// import twilio from 'twilio';
 env.config();
 //app config
 const app = express();
@@ -156,16 +158,30 @@ app.post(
   async (req, res, next) => {
     const user = req.body;
     var random = Math.floor(100000 + Math.random() * 900000);
-    // const Client=client(
+    // ----- Envoi du code par SMS avec Twilio -----
+    // Désactivé dans la version en ligne : Twilio est payant et ce projet sert
+    // à l'apprentissage. En démo, le code est renvoyé au client et affiché.
+    //
+    // Pour l'activer :
+    //   1. décommenter l'import de twilio en haut du fichier et ce bloc ;
+    //   2. définir TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN et TWILIO_PHONE_NUMBER
+    //      (le numéro Twilio qui envoie le SMS) dans les variables d'environnement ;
+    //   3. ne plus renvoyer `code` dans la réponse ci-dessous.
+    //
+    // const twilioClient = twilio(
     //   process.env.TWILIO_ACCOUNT_SID,
     //   process.env.TWILIO_AUTH_TOKEN
     // );
-    // console.log(process.env.TWILIO_PHONE_NUMBER,"phonetwil");
-    // Client.messages.create({
-    //   from: "+14792694607",
-    //   to: process.env.TWILIO_PHONE_NUMBER,
-    //   body: "Whats Code : "+random
-    // }).then((message) => console.log(message.sid)).catch(er=>console.log(er));
+    // try {
+    //   await twilioClient.messages.create({
+    //     from: process.env.TWILIO_PHONE_NUMBER,
+    //     to: user.phone,
+    //     body: `WhatsClone - votre code de connexion : ${random}`,
+    //   });
+    // } catch (err) {
+    //   console.log(err);
+    //   return res.status(500).json({ error: "L'envoi du SMS a échoué" });
+    // }
     user.code = random;
     res.status(200).json({ code: random, token: getTokenRegistration(user) });
   }

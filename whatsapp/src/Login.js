@@ -126,15 +126,11 @@ function Login({}) {
     <div className="login app__body">
       <div className="login__header">
         <h1>WhatsClone</h1>
-        <p className="login__disclaimer">
-          Projet personnel réalisé dans un but d'apprentissage, inspiré de
-          WhatsApp. Non affilié à WhatsApp ni à Meta.
-        </p>
       </div>
       <div className="login__main">
         {code ? (
           <form onSubmit={handleCodeSubmit}>
-            <label>Enter ths SMS code you have receiverd</label>
+            <label>Enter the 6-digit code you received</label>
             <input
               type="number"
               name="code"
@@ -190,7 +186,7 @@ function Login({}) {
                 onChange={dragClick}
                 ref={drag}
               />
-              <h2>Enter your Phone Number you will reveice SMS</h2>
+              <h2>Enter your phone number to receive a login code</h2>
               <label id="clear-drag">Name: </label>
               <input
                 type="text"
@@ -227,13 +223,17 @@ function Login({}) {
             <p>Enregistre et envoie des messages audio</p>
           </div>
           <div className="login__footer__list login__feature">
-            <h3 className="login__footer__titles">Connexion par SMS</h3>
-            <p>Vérification du numéro par un code SMS</p>
+            <h3 className="login__footer__titles">Connexion par code</h3>
+            <p>Code à 6 chiffres (envoi SMS désactivé en démo)</p>
           </div>
           <div className="login__footer__list login__feature">
             <h3 className="login__footer__titles">Projet d'apprentissage</h3>
             <p>React, Node.js, Express, MongoDB</p>
           </div>
+          <p className="login__disclaimer">
+            Projet personnel réalisé dans un but d'apprentissage, inspiré de
+            WhatsApp. Non affilié à WhatsApp ni à Meta.
+          </p>
         </div>
       </div>
     </div>
