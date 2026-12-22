@@ -23,9 +23,12 @@ Application de messagerie en temps réel, réalisée pour apprendre et présent�
 
 ## Lancer le projet en local
 
-Prérequis : Node.js 16.
+Prérequis : Node.js 16 et une base MongoDB (par exemple MongoDB Atlas).
 
 ```bash
+# Variables d'environnement : copier le modèle puis remplir les valeurs
+cp .env.example .env
+
 # Backend (port 9000), à la racine
 npm install
 npm start

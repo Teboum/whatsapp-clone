@@ -75,9 +75,20 @@ app.use(express.json());
 app.use(cors());
 
 //dbconfiguration
-const dbURL =
-  'mongodb+srv://admin:ilKSbuS3b3oayUz5@cluster0.rt055ht.mongodb.net/?appName=Cluster0'
-  mongoose.connect(dbURL, {
+// Secrets lus depuis l'environnement : fichier .env en local (non commité),
+// variables d'environnement de Render en production. Voir .env.example.
+const missingEnv = ['MONGODB_URI', 'JWT_SECRET_CODE', 'JWT_SECRET_LOGIN'].filter(
+  (name) => !process.env[name]
+);
+if (missingEnv.length) {
+  console.error(
+    `Variables d'environnement manquantes : ${missingEnv.join(', ')}. ` +
+      'Copie .env.example en .env et remplis les valeurs.'
+  );
+  process.exit(1);
+}
+
+mongoose.connect(process.env.MONGODB_URI, {
   useCreateIndex: true,
   useNewUrlParser: true,
   useUnifiedTopology: true,
