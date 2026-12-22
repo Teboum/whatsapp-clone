@@ -16,6 +16,7 @@ import DeleteIcon from '@material-ui/icons/Delete';
 import Audio from './Audio';
 import Cookies from 'js-cookie';
 import { formatDate } from './formatDate';
+import { messagePreview } from './messagePreview';
 
 // En prod, le front est servi par le backend : on se connecte au même domaine
 // que la page (ex. https://whatsclone.onrender.com).
@@ -172,7 +173,7 @@ function Chat() {
         if (prev.some((e) => e._id === newMessage._id)) {
           const updated = prev.map((e) =>
             e._id === newMessage._id
-              ? { ...e, lastMessage: newMessage.message }
+              ? { ...e, lastMessage: messagePreview(newMessage.message, newMessage.vocal) }
               : e
           );
           return moveToFront(updated, newMessage._id);
@@ -180,7 +181,7 @@ function Chat() {
         return [
           {
             _id: newMessage._id,
-            lastMessage: newMessage.message,
+            lastMessage: messagePreview(newMessage.message, newMessage.vocal),
             users: [
               {
                 _id: newMessage.sender,
@@ -288,7 +289,7 @@ function Chat() {
           if (prev.some((e) => e._id === selectedChat._id)) {
             const updated = prev.map((e) =>
               e._id === selectedChat._id
-                ? { ...e, lastMessage: data.message }
+                ? { ...e, lastMessage: messagePreview(data.message, data.vocal) }
                 : e
             );
             return moveToFront(updated, selectedChat._id);
@@ -297,7 +298,7 @@ function Chat() {
           return [
             {
               _id: selectedChat._id,
-              lastMessage: data.message,
+              lastMessage: messagePreview(data.message, data.vocal),
               users: [
                 {
                   _id: remoteUser._id,
@@ -320,7 +321,7 @@ function Chat() {
     setNotifications((prev) => prev.filter((_, index) => index !== i));
     setSelectedChat({
       _id: e._id,
-      lastMessage: e.message,
+      lastMessage: messagePreview(e.message, e.vocal),
       users: [{ _id: e.sender, name: e.senderName, picture: e.senderPicture }],
     });
     setSearch((e) => !e);
@@ -428,7 +429,7 @@ function Chat() {
                         paddingLeft: '4px',
                       }}
                     >
-                      {e.message}
+                      {messagePreview(e.message, e.vocal)}
                     </span>
                   </li>
                 ))}

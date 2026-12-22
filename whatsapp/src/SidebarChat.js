@@ -3,6 +3,7 @@ import "./SidebarChat.css";
 import { Avatar } from "@material-ui/core";
 import { ChatState } from "./context/CharProvider";
 import { Buffer } from "buffer";
+import { messagePreview } from "./messagePreview";
 
 function SidebarChat({ contact, chat }) {
   const { setSelectedChat, setSearch, selectedChat } = ChatState();
@@ -20,7 +21,7 @@ function SidebarChat({ contact, chat }) {
       <Avatar src={contact.picture} />
       <div className="sidebarChat__info">
         <h2>{contact.name}</h2>
-        <p>{chat.lastMessage}</p>
+        <p>{messagePreview(chat.lastMessage)}</p>
       </div>
     </div>
   );

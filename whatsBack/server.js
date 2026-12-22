@@ -136,7 +136,7 @@ app.post(
             vocal: req.file ? true : false,
           },
         },
-        lastMessage: req.file ? 'Vocal Message' : req.body.message,
+        lastMessage: req.file ? 'Message vocal' : req.body.message,
       },
       { new: true },
       (err, data) => {
