@@ -7,11 +7,15 @@ import { messagePreview } from './messagePreview';
 // Une conversation dans la barre de gauche : photo et nom du correspondant,
 // aperçu du dernier message. Un clic ouvre la conversation.
 function SidebarChat({ contact, chat }) {
-  const { setSelectedChat, setSearch, selectedChat } = ChatState();
+  const { setSelectedChat, setSearch, selectedChat, notifications, setNotifications } =
+    ChatState();
+  const unread = notifications.some((n) => n._id === chat._id);
 
   const open = () => {
     setSearch((prev) => !prev);
     setSelectedChat(chat);
+    // La conversation est lue : on retire sa notification.
+    setNotifications((prev) => prev.filter((n) => n._id !== chat._id));
   };
 
   return (
@@ -24,6 +28,7 @@ function SidebarChat({ contact, chat }) {
         <h2>{contact.name}</h2>
         <p>{messagePreview(chat.lastMessage)}</p>
       </div>
+      {unread && <span className="sidebarChat__unread" title="Nouveau message" />}
     </div>
   );
 }

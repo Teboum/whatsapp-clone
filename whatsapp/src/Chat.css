@@ -1,7 +1,9 @@
 .chat {
   display: flex;
   flex-direction: column;
-  flex: 0.65;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
 }
 .chat__header {
   padding: 20px;
@@ -11,28 +13,61 @@
 }
 .chat__headerInfo {
   flex: 1;
-  padding: 20px;
+  min-width: 0;
+  padding: 0 20px;
 }
 .chat__headerInfo > h3 {
   margin-bottom: 3px;
   font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chat__inRoom {
+  color: green;
+  font-size: 13px;
+}
+.chat__headerRight {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.chat__notificationsButton {
+  position: relative;
 }
 .chat__headerInfo > p {
   color: gray;
 }
 #notifications {
-  width: 100px;
+  width: max-content;
+  min-width: 160px;
+  max-width: min(320px, 85vw);
   list-style-type: none;
   position: absolute;
   top: 100%;
+  right: 0;
   background-color: #3ed157;
   z-index: 99;
   padding-inline-start: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 .notification {
-  text-align: center;
-  font-size: 22px;
-  padding: 3px;
+  display: flex;
+  text-align: left;
+  font-size: 16px;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.4);
+}
+.notification__sender {
+  flex-shrink: 0;
+  padding-right: 6px;
+  border-right: 1px solid black;
+}
+.notification__text {
+  padding-left: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .notification h4,
 .notification p {
@@ -46,12 +81,31 @@
   background-repeat: repeat;
   background-position: center;
   padding: 30px;
-  overflow: scroll;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
   position: relative;
 }
 
+/* Aucune conversation ouverte */
+.chat__empty {
+  margin: auto;
+  max-width: 360px;
+  padding: 24px;
+  text-align: center;
+  background-color: rgba(255, 255, 255, 0.85);
+  border-radius: 10px;
+  color: #555;
+}
+.chat__empty > p {
+  font-size: 14px;
+  margin-top: 8px;
+}
+
 .scroll__arrow {
-  position: fixed;
+  position: sticky;
+  top: 0;
+  z-index: 2;
   align-self: center;
   width: 20px;
   cursor: pointer;
@@ -62,6 +116,8 @@
   font-size: 16px;
   padding: 10px;
   width: fit-content;
+  max-width: 70%;
+  overflow-wrap: anywhere;
   border-radius: 10px;
   background-color: #ffffff;
   margin-bottom: 30px;
@@ -72,6 +128,7 @@
   display: flex;
   flex-direction: column;
   width: fit-content;
+  max-width: 85%;
   font-size: 16px;
   border-radius: 10px;
   margin-bottom: 30px;
@@ -81,6 +138,7 @@
 }
 .chat__audio > audio {
   flex-shrink: 0;
+  max-width: 100%;
   height: 54px;
 }
 .chat__receiver {
@@ -105,25 +163,32 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 62px;
+  gap: 4px;
+  min-height: 62px;
+  padding: 0 6px;
   border-top: 1px solid lightgray;
   position: relative;
+  flex-shrink: 0;
 }
 .chat__footer > form {
   flex: 1;
+  min-width: 0;
   display: flex;
 }
 .chat__footer > form > input {
   flex: 1;
+  min-width: 0;
   border-radius: 30px;
-  padding: 10px;
+  padding: 10px 14px;
   border: none;
+  font-size: 15px;
 }
 .chat__footer > form > button {
   display: none;
 }
 .chat__footer > form > audio {
   flex: 1;
+  min-width: 0;
   height: 40px;
 }
 .chat__recording {
@@ -152,6 +217,7 @@
   }
 }
 .chat__footer > .MuiSvgIcon-root {
+  flex-shrink: 0;
   padding: 10px;
   color: gray;
 }
@@ -170,5 +236,45 @@
   }
   100% {
     color: red;
+  }
+}
+
+/* ----- Mobile ----- */
+@media (max-width: 768px) {
+  .chat__header {
+    padding: 8px 6px;
+  }
+  .chat__headerInfo {
+    padding: 0 10px;
+  }
+  .chat__body {
+    padding: 24px 12px 12px;
+  }
+  .chat__message {
+    max-width: 85%;
+    font-size: 15px;
+    margin-bottom: 24px;
+  }
+  .chat__audio {
+    max-width: 92%;
+    margin-bottom: 24px;
+  }
+  .chat__audio > audio {
+    width: 260px;
+    height: 44px;
+  }
+  .chat__footer {
+    min-height: 56px;
+    padding: 4px;
+    padding-bottom: calc(4px + env(safe-area-inset-bottom));
+  }
+  .chat__footer > form > input {
+    font-size: 16px; /* évite le zoom automatique sur iOS */
+  }
+  .chat__footer > .MuiSvgIcon-root {
+    padding: 6px;
+  }
+  .chat__recording {
+    font-size: 14px;
   }
 }

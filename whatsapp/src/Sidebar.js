@@ -5,6 +5,7 @@ import DonutLargeIcon from '@material-ui/icons/DonutLarge';
 import MoreVertIcon from '@material-ui/icons/MoreVert';
 import { Avatar, IconButton } from '@material-ui/core';
 import { SearchOutlined } from '@material-ui/icons';
+import { BiLogOut } from 'react-icons/bi';
 import SidebarChat from './SidebarChat';
 import { ChatState } from './context/CharProvider';
 import axios, { authHeader } from './axios';
@@ -12,7 +13,7 @@ import { getRemoteUser } from './chatUtils';
 
 // Partie gauche de l'application : recherche de contacts par numéro et liste
 // des conversations.
-function Sidebar() {
+function Sidebar({ onLogout }) {
   const { user, setUser, token, setSelectedChat, search, setSearch, friendList, setFriendList } =
     ChatState();
   const [input, setInput] = useState('');
@@ -75,13 +76,17 @@ function Sidebar() {
           <IconButton>
             <MoreVertIcon />
           </IconButton>
+          {/* Sur mobile, l'en-tête du chat n'est pas visible : déconnexion ici */}
+          <IconButton className="mobile-only" onClick={onLogout} title="Logout">
+            <BiLogOut className="logout__icon" />
+          </IconButton>
         </div>
       </div>
 
-      <div className="sidebar__search" style={{ position: 'relative' }}>
+      <div className="sidebar__search">
         <div className="sidebar__searchContainer">
           <SearchOutlined />
-          <div className={search ? 'search__container' : null}>
+          <div className={`sidebar__searchInput ${search ? 'search__container' : ''}`}>
             <input
               placeholder="Search or start new chat"
               type="text"
@@ -89,15 +94,11 @@ function Sidebar() {
               onChange={searchChange}
             />
 
-            <ul
-              className="dropdpwn"
-              style={{ minWidth: '23%', position: 'absolute', backgroundColor: 'white' }}
-            >
+            <ul className="sidebar__dropdown">
               {searchResults.map((contact, i) => (
                 <li
                   key={i}
                   className="dropdown__list"
-                  style={{ cursor: 'pointer', borderBottom: '1px solid black' }}
                   onClick={() => openChat(contact._id)}
                 >
                   <h4>{contact.name}</h4>

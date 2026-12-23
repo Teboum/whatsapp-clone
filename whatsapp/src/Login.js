@@ -15,13 +15,6 @@ const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/jpg'];
 const NAME_FORMAT = /^[a-zA-Z|| ]+$/;
 const PHONE_FORMAT = /^\+(?:[0-9] ?){6,14}[0-9]$/;
 
-const dropZoneStyle = {
-  border: '1px solid black',
-  width: '15%',
-  color: 'black',
-  padding: 20,
-};
-
 // Envoie la photo sur Cloudinary et renvoie son URL.
 const uploadPicture = (file) => {
   const form = new FormData();
@@ -127,15 +120,16 @@ function Login() {
 
       <div className="login__main">
         {code ? (
-          <form onSubmit={handleCodeSubmit}>
+          <form className="login__codeForm" onSubmit={handleCodeSubmit}>
             <label>Enter the 6-digit code you received</label>
             <input
               type="number"
+              inputMode="numeric"
               name="code"
               placeholder="CODE..."
               onFocus={() => setError(false)}
             />
-            <input type="submit" value="Send" />
+            <input type="submit" value="Send" className="login__button" />
             {error && <p className="login__error">{error}</p>}
             <p className="login__error">
               Votre Code est : {code} <br />
@@ -147,13 +141,12 @@ function Login() {
             {/* Photo de profil : clic ou glisser-déposer */}
             <div
               className="drag"
-              style={dropZoneStyle}
               onClick={() => fileInput.current.click()}
               onMouseUpCapture={() => setPicURL(false)}
             >
               {picURL ? (
                 <>
-                  <img alt="Aperçu" style={{ maxWidth: '100%', height: '100%' }} src={picURL} />
+                  <img alt="Aperçu" className="drag__preview" src={picURL} />
                   <img
                     alt="Supprimer"
                     className="delete__icon"

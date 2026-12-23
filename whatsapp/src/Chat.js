@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import io from 'socket.io-client';
-import Cookies from 'js-cookie';
 import './Chat.css';
 import axios from './axios';
 import { ChatState } from './context/CharProvider';
@@ -16,10 +15,9 @@ import VoiceMessage from './VoiceMessage';
 // Partie droite de l'application : la conversation ouverte.
 // Ce composant gère la connexion Socket.IO, les messages et leur envoi ;
 // l'affichage de l'en-tête et du pied est délégué à ChatHeader et ChatFooter.
-function Chat() {
+function Chat({ onBack, onLogout }) {
   const {
     user,
-    setUser,
     selectedChat,
     setSelectedChat,
     search,
@@ -238,14 +236,6 @@ function Chat() {
     setSearch((prev) => !prev);
   };
 
-  const logout = () => {
-    setUser('');
-    localStorage.setItem('user', false);
-    Cookies.set('token', false);
-    sessionStorage.setItem('image', '');
-    sessionStorage.setItem('selectedChat', '');
-  };
-
   // ----- Affichage -----
 
   const remoteUser = selectedChat._id ? getRemoteUser(selectedChat, user._id) : null;
@@ -261,7 +251,8 @@ function Chat() {
         remoteInRoom={remoteInRoom}
         notifications={notifications}
         onOpenNotification={openNotification}
-        onLogout={logout}
+        onLogout={onLogout}
+        onBack={onBack}
       />
 
       <div className="chat__body" ref={chatBody}>
@@ -273,6 +264,13 @@ function Chat() {
             src="arrow.png"
             onClick={scrollToBottom}
           />
+        )}
+
+        {!remoteUser && (
+          <div className="chat__empty">
+            <h2>WhatsClone</h2>
+            <p>Sélectionne une conversation ou recherche un contact par son numéro.</p>
+          </div>
         )}
 
         {messages.map((message, i) =>
@@ -295,7 +293,7 @@ function Chat() {
         )}
       </div>
 
-      {selectedChat && (
+      {remoteUser && (
         <ChatFooter
           input={input}
           setInput={setInput}

@@ -1,137 +1,273 @@
+/* ----- Mise en page générale ----- */
+
 .app {
   display: grid;
   place-items: center;
   height: 100vh;
+  height: 100dvh; /* tient compte de la barre d'adresse sur mobile */
   background-color: #dadbd3;
+  overflow: hidden;
 }
 .app__body {
   display: flex;
   background-color: #ededed;
-  margin-top: -20px;
   height: 90vh;
+  height: 90dvh;
   width: 90vw;
+  max-width: 1600px;
   box-shadow: -1px 4px 20px -6px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
 }
- /* LOGIN */
- .login{
-   background-color: #CED2CF;
-   display: block !important;
- }
- .login__header{
-   background-color: #009183;
-   height:22% ;
-   width: 100%;
-   text-align: center;
-   padding-top: 30px;
-   color: #EFF0F3;
- }
- .login__header h1{
-   font-size: 50px;
-   font-weight: 350;
- }
- .login__main{
-   height: 62%;
-   width: 62%;
-   margin: auto;
-   background-color: #F5F5F5;
-   position: relative;
-   bottom: 10%;
-   display: flex;
-   justify-content: center;
-   
- }
- .MuiSvgIcon-root{
-   background-color: #3ED157;
-   border-radius: 50%;
-   width: 50px;
- }
- .login__footer{
-  background-color: #EDEFEE;
-   height: 35%;
-   width: 100%;
-   position: absolute;
-   bottom: 0;
-   display: flex;
-   flex-wrap: wrap;
-   justify-content: space-between;
- }
- .login__icons{
-   width: 40px;
-   float: left;
-   margin-left:12% ;
-   margin-right:2% ;
-   border-radius: 50%;
- }
- .login__disclaimer{
-  width: 100%;
-  align-self: center;
-  text-align: center;
-  font-size: 12px;
-  color: #555;
+
+/* Éléments affichés seulement sur mobile (bouton retour, déconnexion…) */
+.mobile-only {
+  display: none !important;
 }
-.login__feature{
-  box-sizing: border-box;
-  padding-left: 12%;
+
+.MuiSvgIcon-root {
+  background-color: #3ed157;
+  border-radius: 50%;
+  width: 50px;
 }
-.login__footer__titles{
-  font-size: 14px;
-  font-weight: 600;
+.logout__icon {
+  color: red;
 }
-.login__footer__list{
-  min-width: 50%;
-  height: 30%;
-  align-self: center;
-  
+
+p {
+  font-size: 10px;
 }
-p{
-  font-size:10px;
-}
-.drag{
-  float: left;
-  max-height: 80px;
-  margin-top: 20px;
-  width: 60px !important;
-  position: relative;
-}
-.clear-drag{
-  clear: both;
-}
-h2{
+h2 {
   font-size: 18px;
   font-weight: 500;
 }
-.login__form{
-display: flex;
-justify-content: space-around;
- margin-top: 5%;
-}
-.login__form__right{
+
+/* ----- Connexion ----- */
+
+.login {
+  background-color: #ced2cf;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+}
+.login__header {
+  flex-shrink: 0;
+  background-color: #009183;
+  min-height: 22%;
+  width: 100%;
+  text-align: center;
+  padding: 30px 0 60px;
+  box-sizing: border-box;
+  color: #eff0f3;
+}
+.login__header h1 {
+  font-size: 50px;
+  font-weight: 350;
+}
+.login__main {
+  box-sizing: border-box;
+  width: 62%;
+  min-height: 62%;
+  margin: -40px auto 24px;
+  background-color: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.15);
+}
+.login__form {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  gap: 24px;
+  margin: 5% 24px 24px;
+}
+.login__form__right {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   width: 50%;
 }
-.login__button{
-  background-color:white;
-  border:none;
+.login__form__right input[type='text'],
+.login__codeForm input[type='number'] {
+  padding: 8px;
+  border: 1px solid #ccc;
+  font-size: 16px; /* évite le zoom automatique sur iOS */
 }
-.login__button:hover,.login__button:active{
+.login__form__right .PhoneInput input {
+  padding: 8px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+}
+.login__codeForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 360px;
+  margin: 5% auto 24px;
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+.login__button {
+  background-color: white;
+  border: 1px solid #009183;
+  padding: 10px;
+  font-size: 15px;
+  margin-top: 6px;
+}
+.login__button:hover,
+.login__button:active {
   background-color: #009183;
   cursor: pointer;
   color: white;
   transition: 0.2s;
 }
-.delete__icon{
+.login__error {
+  font-size: 14px;
+  font-weight: 500;
+  color: red;
+  text-align: center;
+  text-decoration: underline;
+}
+
+/* Zone de dépôt de la photo de profil */
+.drag {
+  position: relative;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 140px;
+  height: 140px;
+  padding: 10px;
+  border: 1px dashed #555;
+  color: black;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 13px;
+}
+.drag__preview {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+}
+.delete__icon {
   width: 20px;
   position: absolute;
-  top: 2%;
-  right: 2%;
+  top: 4px;
+  right: 4px;
   z-index: 3;
 }
 
-.login__error {
-    font-size: 14px;
-    font-weight: 500;
-    color: red;
+.login__footer {
+  margin-top: auto;
+  background-color: #edefee;
+  width: 100%;
+  padding: 20px 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 14px;
+}
+.login__footer__list {
+  box-sizing: border-box;
+  width: 50%;
+  padding: 0 6% 0 12%;
+}
+.login__footer__titles {
+  font-size: 14px;
+  font-weight: 600;
+}
+.login__disclaimer {
+  width: 100%;
+  padding: 0 16px;
+  text-align: center;
+  font-size: 12px;
+  color: #555;
+}
+
+/* ----- Tablette ----- */
+
+@media (max-width: 1024px) {
+  .app__body {
+    width: 96vw;
+    height: 96vh;
+    height: 96dvh;
+  }
+  .login__main {
+    width: 85%;
+  }
+}
+
+/* ----- Mobile : plein écran, un seul panneau à la fois ----- */
+
+@media (max-width: 768px) {
+  .app__body {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    box-shadow: none;
+  }
+  .mobile-only {
+    display: inline-flex !important;
+  }
+
+  /* Liste des conversations par défaut, conversation quand on en ouvre une */
+  .app__body > .sidebar,
+  .app__body > .chat {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  .app__body > .chat {
+    display: none;
+  }
+  .app__body--chatOpen > .sidebar {
+    display: none;
+  }
+  .app__body--chatOpen > .chat {
+    display: flex;
+  }
+
+  .MuiSvgIcon-root {
+    width: 36px;
+  }
+  .app__body .MuiIconButton-root {
+    padding: 6px;
+  }
+
+  .login__header {
+    padding: 20px 0 50px;
+  }
+  .login__header h1 {
+    font-size: 36px;
+  }
+  .login__main {
+    width: calc(100% - 24px);
+    min-height: auto;
+    margin: -34px auto 12px;
+  }
+  .login__form {
+    flex-direction: column;
+    align-items: center;
+    margin: 20px 16px;
+  }
+  .login__form__right {
+    width: 100%;
+  }
+  .login__form__right h2 {
     text-align: center;
-    text-decoration: underline;
+    font-size: 16px;
+  }
+  .drag {
+    width: 110px;
+    height: 110px;
+  }
+  .login__footer__list {
+    width: 100%;
+    padding: 0 20px;
+  }
+  .login__footer p {
+    font-size: 12px;
+  }
 }

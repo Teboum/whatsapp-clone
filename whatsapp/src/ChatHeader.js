@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Avatar, IconButton } from '@material-ui/core';
-import { MoreVert } from '@material-ui/icons';
+import { ArrowBack, MoreVert } from '@material-ui/icons';
 import { BiLogOut } from 'react-icons/bi';
 import { messagePreview } from './messagePreview';
 
@@ -15,6 +15,7 @@ function ChatHeader({
   notifications,
   onOpenNotification,
   onLogout,
+  onBack,
 }) {
   const [showNotifications, setShowNotifications] = useState(false);
 
@@ -24,20 +25,24 @@ function ChatHeader({
 
   return (
     <div className="chat__header">
+      {/* Retour à la liste des conversations (mobile uniquement) */}
+      <IconButton className="mobile-only chat__back" onClick={onBack} title="Retour">
+        <ArrowBack />
+      </IconButton>
       <Avatar src={picture || null} />
       <div className="chat__headerInfo">
         <h3>{name}</h3>
-        {remoteInRoom && <strong style={{ color: 'green' }}>In Room</strong>}
+        {remoteInRoom && <strong className="chat__inRoom">In Room</strong>}
       </div>
 
       <div className="chat__headerRight">
-        <IconButton onClick={onLogout}>
+        <IconButton onClick={onLogout} title="Logout">
           <BiLogOut style={{ color: 'red' }} title="Logout" />
         </IconButton>
 
         <IconButton
           title="New Message"
-          style={{ position: 'relative' }}
+          className="chat__notificationsButton"
           onClick={toggleNotifications}
         >
           <MoreVert />
@@ -57,14 +62,13 @@ function ChatHeader({
               {notifications.map((notification, i) => (
                 <li
                   key={i}
-                  style={{ borderBottom: '1px solid black', listStyleType: 'none' }}
                   className="notification"
                   onClick={() => onOpenNotification(notification, i)}
                 >
-                  <span style={{ paddingRight: '6px', borderRight: '1px solid black' }}>
+                  <span className="notification__sender">
                     {capitalize(notification.senderName)}
                   </span>
-                  <span style={{ paddingLeft: '4px' }}>
+                  <span className="notification__text">
                     {messagePreview(notification.message, notification.vocal)}
                   </span>
                 </li>
